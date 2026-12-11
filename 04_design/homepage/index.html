@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GI STER — Beyond the Gi (Homepage Draft v0.1)</title>
+<title>GI STER — Beyond the Gi (Homepage Draft v0.2)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="assets/site.css">
 <style>
   :root{
     --ink:#171717; --ivory:#F0EDE5; --blue:#1E4A8C; --red:#B3261E;
@@ -24,7 +25,22 @@
     padding:22px 4vw;mix-blend-mode:difference;color:#fff;pointer-events:none}
   header *{pointer-events:auto}
   .logo{font-family:var(--display);font-stretch:125%;font-weight:600;letter-spacing:.42em;font-size:15px}
-  nav{display:flex;gap:28px;font-family:var(--display);font-stretch:112%;font-size:11px;letter-spacing:.24em}
+  header nav{display:flex;gap:28px;font-family:var(--display);font-stretch:112%;font-size:11px;letter-spacing:.24em}
+  header nav a[aria-current="page"]{border-bottom:1px solid currentColor;padding-bottom:4px}
+  header .menu-btn{color:#fff}
+  .why{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:56px}
+  .why .card{border-top:1px solid var(--blue);padding-top:20px}
+  .why .card h3{font-size:22px}
+  .teaser-row{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+  .posts{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:44px}
+  .posts img{width:100%;aspect-ratio:4/3;object-fit:cover;filter:grayscale(1)}
+  .posts .s{font-family:var(--display);font-stretch:112%;font-size:10px;letter-spacing:.2em;color:var(--blue);margin-top:14px}
+  .posts h4{font-size:17px;font-weight:600;line-height:1.45;margin:8px 0 0;color:var(--ink)}
+  .comm{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:44px;background:#2a2a2a}
+  .comm a{background:var(--ink);padding:34px 26px 30px;display:block}
+  .comm a:hover{background:#1e1e1e}
+  .comm b{display:block;font-family:var(--display);font-stretch:125%;font-weight:500;font-size:20px;letter-spacing:.06em;margin:10px 0 10px}
+  .comm span{font-size:14px;color:#bdb8ae;line-height:1.7}
 
   /* ---------- THE TIE (pinned 3D) ---------- */
   #tie{position:relative;height:720vh}
@@ -104,7 +120,8 @@
   footer .logo{color:var(--ivory)}
 
   @media (max-width:820px){
-    nav{display:none}
+    header nav{display:none}
+    .why,.posts,.comm{grid-template-columns:1fr}
     header{padding:18px 6vw}
     .stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;pointer-events:none;
       background:linear-gradient(to bottom,rgba(23,23,23,0),rgba(23,23,23,.88) 62%)}
@@ -136,8 +153,9 @@
 <body>
 
 <header>
-  <a class="logo" href="#">GI STER</a>
-  <nav><a href="#story">STORY</a><a href="#shop">SHOP</a><a href="#journal">JOURNAL</a></nav>
+  <a class="logo" href="index.html">GI STER</a>
+  <nav aria-label="주 메뉴"><a href="index.html" aria-current="page">HOME</a><a href="story.html">STORY</a><a href="shop.html">SHOP</a><a href="journal.html">JOURNAL</a><a href="community.html">COMMUNITY</a></nav>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-overlay">MENU</button>
 </header>
 
 <!-- ===================== THE TIE ===================== -->
@@ -189,6 +207,7 @@
   <p class="lead">매트 위에서는 치열하게.<br>매트 밖에서는 누구보다 단정하게.</p>
   <p class="lead-ko">도복은 수련할 때 입는 옷이지만, 수련의 가치는 도복을 벗은 뒤에도 이어진다.
     몸을 관리하고, 주변을 정돈하고, 작은 습관에도 기준을 세우는 것. GI STER는 그런 남자를 위해 만든다.</p>
+  <p style="margin-top:34px"><a class="link-arrow" href="story.html">OUR STORY →</a></p>
 </section>
 
 <section class="duo">
@@ -202,14 +221,30 @@
   </figure>
 </section>
 
-<section class="block light" id="shop">
+<!-- WHY: 위생과 예의 -->
+<section class="block light" id="why">
+  <div class="eyebrow">WHY GI STER</div>
+  <p class="lead">위생은 매트 위의 예의다.</p>
+  <div class="why">
+    <div class="card"><div class="num">01 NAIL</div><h3>짧은 손톱</h3><p>그립 싸움에서 상대의 피부를 지키는 첫 번째 기준.</p></div>
+    <div class="card"><div class="num">02 FOOT</div><h3>깨끗한 발</h3><p>매트는 모두가 같이 쓴다. 발 위생은 도장 전체를 위한 것.</p></div>
+    <div class="card"><div class="num">03 GI</div><h3>냄새 없는 도복</h3><p>매주 빠는 두꺼운 도복. 세탁 방식에도 기준이 있다.</p></div>
+  </div>
+  <p style="margin-top:44px"><a class="link-arrow" href="story.html">우리의 기준 →</a></p>
+</section>
+
+<section class="block light" id="shop" style="padding-top:4vh">
   <div class="eyebrow">THE COLLECTION</div>
   <p class="lead">Care, built for the mat.</p>
   <div class="cats">
     <div class="cat"><div class="n">01</div><h3>NAIL CARE</h3><p>짧고 깨끗한 손톱은 매트 위의 첫 번째 예의.</p></div>
-    <div class="cat"><div class="n">02</div><h3>FOOT CARE</h3><p>수련이 끝난 발을 개운하게. 매트를 함께 쓰는 사람을 위해.</p></div>
-    <div class="cat"><div class="n">03</div><h3>HAIR &amp; BODY</h3><p>운동 후 샤워부터 다음 약속까지, 단정하게.</p></div>
-    <div class="cat"><div class="n">04</div><h3>DAILY CARRY</h3><p>젖은 도복과 일상의 물건을 나누는 파우치와 키링.</p></div>
+    <div class="cat"><div class="n">02</div><h3>FOOT CARE</h3><p>수련이 끝난 발을 개운하게.</p></div>
+    <div class="cat"><div class="n">03</div><h3>GI CARE</h3><p>도복 전용 세제와 섬유유연제.</p></div>
+    <div class="cat"><div class="n">04</div><h3>DAILY CARRY</h3><p>젖은 도복을 나눠 담는 통풍 백과 가방.</p></div>
+    <div class="cat"><div class="n">05</div><h3>MAT GEAR</h3><p>손가락 테이프, 무릎 보호, 마우스피스.</p></div>
+    <div class="cat"><div class="n">06</div><h3>ACCESSORIES</h3><p>벨트 키링, 도복 키링, 벨트 전시대.</p></div>
+    <div class="cat"><div class="n">07</div><h3>APPAREL</h3><p>래시가드와 프린팅 티셔츠.</p></div>
+    <a class="cat" href="shop.html#collection" style="display:flex;flex-direction:column;justify-content:space-between"><div class="n">ALL</div><h3>SHOP ALL →</h3><p>상품 전체 보기</p></a>
   </div>
 </section>
 
@@ -221,16 +256,43 @@
       <h3>THE MAT KIT</h3>
       <p class="lead-ko" style="margin-top:0">스파링 전날 밤, 2분. 수련자의 손과 발을 위한 첫 번째 키트.</p>
       <ul>
-        <li>Mat Pouch <span>차콜 매트 원단</span></li>
-        <li>Nail Clipper <span>스테인리스</span></li>
-        <li>Nail File <span>휴대용</span></li>
-        <li>Foot Wash Mini <span>50ml</span></li>
+        <li>통풍 도복 백 <span>메쉬, 키트 패키지 겸용</span></li>
+        <li>손톱깎이 · 발톱깎이 <span>매트 블랙 스테인리스</span></li>
+        <li>손가락 테이프 <span>수련용</span></li>
+        <li>벨트 키링 <span>내 띠 색 선택</span></li>
       </ul>
+      <p style="margin-top:30px"><a class="btn" href="shop.html">THE MAT KIT 보기 →</a></p>
     </div>
   </div>
 </section>
 
-<section class="cta" id="journal">
+<!-- JOURNAL teaser -->
+<section class="block light" id="journal" style="padding-top:6vh">
+  <div class="teaser-row">
+    <div><div class="eyebrow">JOURNAL</div><p class="lead" style="margin-top:14px">수련자의 기록</p></div>
+    <a class="link-arrow" href="journal.html">ALL STORIES →</a>
+  </div>
+  <div class="posts">
+    <a href="journal.html"><img src="https://cdn.pixabay.com/photo/2017/03/06/14/42/judo-2121640_640.jpg" alt="도복 깃을 잡은 손"><div class="s">AFTER TRAINING</div><h4>도복 냄새, 세탁 순서부터 바꿔라</h4></a>
+    <a href="journal.html"><img src="https://cdn.pixabay.com/photo/2014/02/23/12/57/nail-clipper-272875_640.jpg" alt="손톱깎이"><div class="s">THE DETAILS</div><h4>스파링 전날 밤, 2분 루틴</h4></a>
+    <a href="journal.html"><img src="https://cdn.pixabay.com/photo/2016/04/21/16/39/karate-1343889_640.jpg" alt="체육관"><div class="s">WHAT'S IN MY BAG</div><h4>블루벨트 직장인의 가방 속</h4></a>
+  </div>
+</section>
+
+<!-- COMMUNITY teaser -->
+<section class="block" id="community" style="background:var(--ink)">
+  <div class="teaser-row">
+    <div><div class="eyebrow" style="color:var(--steel)">COMMUNITY</div><p class="lead" style="margin-top:14px">THE MAT IS SHARED.</p></div>
+    <a class="link-arrow" href="community.html">COMMUNITY →</a>
+  </div>
+  <div class="comm">
+    <a href="community.html"><span class="num" style="font-family:var(--display);font-size:11px;letter-spacing:.24em;color:var(--steel)">01</span><b>PROMOTION WALL</b><span>새 띠를 맨 사람들. #GISTER</span></a>
+    <a href="community.html"><span class="num" style="font-family:var(--display);font-size:11px;letter-spacing:.24em;color:var(--steel)">02</span><b>FIELD TEST</b><span>THE MAT KIT를 먼저 써볼 체험단</span></a>
+    <a href="community.html#partner"><span class="num" style="font-family:var(--display);font-size:11px;letter-spacing:.24em;color:var(--steel)">03</span><b>DOJO PARTNER</b><span>단체 프린팅, 입점, 오픈매트</span></a>
+  </div>
+</section>
+
+<section class="cta" id="notify-sec" style="border-top:1px solid #2a2a2a">
   <div class="eyebrow" style="color:var(--steel)">COMING SOON</div>
   <h3>OWN YOUR STANDARD.</h3>
   <p>첫 번째 키트가 나오면 가장 먼저 알려드릴게요.</p>
@@ -241,10 +303,8 @@
   <div class="msg" id="msg"></div>
 </section>
 
-<footer>
-  <div><div class="logo">GI STER</div>EST. FOR THE DISCIPLINED MAN</div>
-  <div>Homepage draft v0.1 · 시안용 페이지 (입력값은 어디에도 전송되지 않음)<br>사진: Pixabay (무드 참고용, 실제 오픈 시 자체 촬영으로 교체)</div>
-</footer>
+<footer data-site-footer></footer>
+<script src="assets/site.js"></script>
 
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
