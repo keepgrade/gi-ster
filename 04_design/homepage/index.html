@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GI STER — Beyond the Gi (Homepage Draft v0.1)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --ink:#171717; --ivory:#F0EDE5; --blue:#1E4A8C; --red:#B3261E;
+    --steel:#A7A9AC; --stone:#5E5E5E;
+    --display:"Archivo", "Pretendard", sans-serif;
+    --text:"Pretendard", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--ink);color:var(--ivory);font-family:var(--text);-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+
+  /* ---------- header ---------- */
+  header{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;justify-content:space-between;align-items:center;
+    padding:22px 4vw;mix-blend-mode:difference;color:#fff;pointer-events:none}
+  header *{pointer-events:auto}
+  .logo{font-family:var(--display);font-stretch:125%;font-weight:600;letter-spacing:.42em;font-size:15px}
+  nav{display:flex;gap:28px;font-family:var(--display);font-stretch:112%;font-size:11px;letter-spacing:.24em}
+
+  /* ---------- THE TIE (pinned 3D) ---------- */
+  #tie{position:relative;height:720vh}
+  .stage{position:sticky;top:0;height:100vh;overflow:hidden}
+  canvas#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .cap{position:absolute;left:6vw;bottom:14vh;max-width:520px;opacity:0;transform:translateY(16px);
+    transition:opacity .6s ease, transform .6s ease;pointer-events:none}
+  .cap.on{opacity:1;transform:none}
+  .cap .num{font-family:var(--display);font-stretch:118%;font-size:11px;letter-spacing:.3em;color:var(--steel)}
+  .cap h2{font-family:var(--display);font-stretch:125%;font-weight:500;font-size:clamp(28px,4.2vw,58px);
+    letter-spacing:.04em;margin:14px 0 10px;line-height:1.05}
+  .cap p{font-size:15px;line-height:1.7;color:#cfcac0;margin:0}
+  .cap.right{left:auto;right:6vw;text-align:right}
+  #cap0{left:50%;bottom:auto;top:50%;transform:translate(-50%,-50%);text-align:center;max-width:none}
+  #cap0.on{transform:translate(-50%,-50%)}
+  #cap0{mix-blend-mode:difference;color:#fff}
+  #cap0 h1{font-family:var(--display);font-stretch:125%;font-weight:600;letter-spacing:.5em;white-space:nowrap;
+    font-size:clamp(28px,5.4vw,84px);margin:0 0 0 .5em;line-height:1}
+  #cap0 .hint{margin-top:26px;font-family:var(--display);font-stretch:112%;font-size:11px;letter-spacing:.34em;color:var(--steel)}
+  #cap0 .hint i{display:block;width:1px;height:46px;margin:16px auto 0;background:linear-gradient(var(--steel),transparent);
+    animation:drip 2.2s ease-in-out infinite}
+  @keyframes drip{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}
+    55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+  .progress{position:absolute;right:3vw;top:50%;transform:translateY(-50%);height:34vh;width:1px;background:rgba(240,237,229,.15)}
+  .progress b{position:absolute;left:0;top:0;width:1px;background:var(--blue);height:0}
+  .progress span{position:absolute;right:10px;transform:translateY(-50%);font-family:var(--display);font-stretch:112%;font-size:9px;letter-spacing:.2em;color:var(--steel);white-space:nowrap}
+  .flip{position:absolute;inset:0;background:var(--ivory);color:var(--ink);opacity:0;pointer-events:none;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .flip .mark{font-family:var(--display);font-stretch:125%;font-weight:600;letter-spacing:.5em;font-size:14px;margin-left:.5em}
+  .flip h2{font-family:var(--display);font-stretch:125%;font-weight:600;font-size:clamp(40px,8vw,128px);letter-spacing:.02em;margin:22px 0 18px;line-height:.95}
+  .flip p{font-family:var(--display);font-stretch:118%;font-size:12px;letter-spacing:.34em;color:var(--stone);margin:0}
+  .flip .rule{width:56px;height:1px;background:var(--blue);margin:30px auto 0}
+
+  /* ---------- content sections ---------- */
+  .light{background:var(--ivory);color:var(--ink)}
+  section.block{padding:16vh 6vw}
+  .eyebrow{font-family:var(--display);font-stretch:118%;font-size:11px;letter-spacing:.3em;color:var(--stone)}
+  .lead{font-family:var(--display);font-stretch:118%;font-weight:500;font-size:clamp(26px,3.4vw,48px);line-height:1.2;margin:22px 0 0;max-width:900px}
+  .lead-ko{font-size:clamp(17px,1.4vw,20px);line-height:1.9;max-width:620px;margin-top:34px;color:#2b2b2b}
+
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--ink)}
+  .duo figure{margin:0;position:relative;aspect-ratio:4/5;overflow:hidden;background:#000}
+  .duo img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.08);transition:transform 1.2s ease}
+  .duo figure:hover img{transform:scale(1.03)}
+  .duo figcaption{position:absolute;left:28px;bottom:26px;color:var(--ivory)}
+  .duo figcaption b{display:block;font-family:var(--display);font-stretch:125%;font-weight:500;font-size:clamp(20px,2.4vw,34px);letter-spacing:.06em}
+  .duo figcaption span{font-size:13px;color:#cfcac0}
+
+  .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:64px}
+  .cat{border-top:1px solid var(--blue);padding-top:20px}
+  .cat .n{font-family:var(--display);font-stretch:112%;font-size:11px;letter-spacing:.24em;color:var(--blue)}
+  .cat h3{font-family:var(--display);font-stretch:125%;font-weight:500;font-size:20px;letter-spacing:.08em;margin:12px 0 10px}
+  .cat p{font-size:14px;line-height:1.7;color:#3a3a3a;margin:0}
+
+  .kit{display:grid;grid-template-columns:1.1fr 1fr;gap:6vw;align-items:center}
+  .kit-visual{aspect-ratio:1;background:var(--ink);position:relative;display:flex;align-items:center;justify-content:center}
+  .kit-visual .pouch{width:58%;aspect-ratio:1.45;background:#1f1f1f;border-radius:10px;position:relative;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+  .kit-visual .pouch::before{content:"";position:absolute;left:8%;right:8%;top:14%;height:2px;background:#2c2c2c}
+  .kit-visual .pouch::after{content:"GI STER";position:absolute;left:0;right:0;bottom:22%;text-align:center;
+    font-family:var(--display);font-stretch:125%;letter-spacing:.5em;font-size:11px;color:var(--steel)}
+  .kit-visual .pull{position:absolute;right:16%;top:31%;width:5px;height:26px;background:var(--blue);border-radius:2px}
+  .kit h3{font-family:var(--display);font-stretch:125%;font-weight:600;font-size:clamp(28px,3vw,44px);letter-spacing:.04em;margin:16px 0}
+  .kit ul{list-style:none;padding:0;margin:26px 0 0;border-top:1px solid #cfcac0}
+  .kit li{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #cfcac0;font-size:15px}
+  .kit li span{color:var(--stone);font-size:13px}
+
+  .cta{background:var(--ink);color:var(--ivory);text-align:center;padding:18vh 6vw}
+  .cta h3{font-family:var(--display);font-stretch:125%;font-weight:600;font-size:clamp(30px,4.6vw,66px);letter-spacing:.04em;margin:18px 0 14px}
+  .cta p{color:#cfcac0;font-size:15px;line-height:1.8;margin:0}
+  .cta form{display:flex;justify-content:center;gap:0;margin:42px auto 0;max-width:520px}
+  .cta input{flex:1;background:transparent;border:1px solid #444;border-right:0;color:var(--ivory);padding:16px 18px;font:inherit;font-size:14px;outline:none}
+  .cta input:focus{border-color:var(--steel)}
+  .cta button{background:var(--red);color:#fff;border:0;padding:0 26px;font-family:var(--display);font-stretch:118%;font-size:12px;letter-spacing:.24em;cursor:pointer}
+  .cta .msg{margin-top:16px;font-size:13px;color:var(--steel);min-height:20px}
+
+  footer{background:#0f0f0f;color:#8d8a84;padding:56px 6vw;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:12px;line-height:1.8}
+  footer .logo{color:var(--ivory)}
+
+  @media (max-width:820px){
+    nav{display:none}
+    .duo,.kit{grid-template-columns:1fr}
+    .cats{grid-template-columns:1fr 1fr}
+    .cap{left:6vw;right:6vw;bottom:10vh}
+    .cap.right{text-align:left}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#">GI STER</a>
+  <nav><a href="#story">STORY</a><a href="#shop">SHOP</a><a href="#journal">JOURNAL</a></nav>
+</header>
+
+<!-- ===================== THE TIE ===================== -->
+<section id="tie">
+  <div class="stage">
+    <canvas id="gl"></canvas>
+
+    <div class="cap on" id="cap0">
+      <h1>GI STER</h1>
+      <div class="hint">SCROLL TO TIE<i></i></div>
+    </div>
+    <div class="cap" id="cap1">
+      <div class="num">01 — THE LAPEL</div>
+      <h2>깃을 여민다.</h2>
+      <p>수련은 옷을 여미는 순간 시작된다.<br>오른쪽을 먼저, 왼쪽을 그 위로.</p>
+    </div>
+    <div class="cap right" id="cap2">
+      <div class="num">02 — THE WRAP</div>
+      <h2>두 번 감는다.</h2>
+      <p>매일, 같은 방식으로.</p>
+    </div>
+    <div class="cap" id="cap3">
+      <div class="num">03 — THE KNOT</div>
+      <h2>매듭을 짓는다.</h2>
+      <p>기준은 손끝에서 만들어진다.</p>
+    </div>
+    <div class="cap right" id="cap4">
+      <div class="num">04 — THE PULL</div>
+      <h2>당긴다.</h2>
+    </div>
+
+    <div class="progress"><b id="bar"></b>
+      <span style="top:0">LAPEL</span><span style="top:33%">WRAP</span><span style="top:66%">KNOT</span><span style="top:100%">BEYOND</span>
+    </div>
+
+    <div class="flip" id="flip">
+      <div class="mark">GI STER</div>
+      <h2>BEYOND<br>THE GI.</h2>
+      <p>TRAIN HARD. STAY REFINED.</p>
+      <div class="rule"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== STORY ===================== -->
+<section class="block light" id="story">
+  <div class="eyebrow">THE PHILOSOPHY</div>
+  <p class="lead">The gi comes off.<br>The standard stays.</p>
+  <p class="lead-ko">도복은 수련할 때 입는 옷이지만, 수련의 가치는 도복을 벗은 뒤에도 이어진다.
+    몸을 관리하고, 주변을 정돈하고, 작은 습관에도 기준을 세우는 것. GI STER는 그런 남자를 위해 만든다.</p>
+</section>
+
+<section class="duo">
+  <figure>
+    <img src="https://cdn.pixabay.com/photo/2020/10/09/17/40/man-5641082_640.jpg" alt="도복을 입은 수련자">
+    <figcaption><b>ON THE MAT</b><span>상대를 위해, 손끝까지.</span></figcaption>
+  </figure>
+  <figure>
+    <img src="https://cdn.pixabay.com/photo/2026/11/01/22/37/22-37-38-123_640.jpg" alt="정돈된 남성">
+    <figcaption><b>OFF THE MAT</b><span>나를 위해, 같은 기준으로.</span></figcaption>
+  </figure>
+</section>
+
+<section class="block light" id="shop">
+  <div class="eyebrow">THE COLLECTION</div>
+  <p class="lead">Care, built for the mat.</p>
+  <div class="cats">
+    <div class="cat"><div class="n">01</div><h3>NAIL CARE</h3><p>짧고 깨끗한 손톱은 매트 위의 첫 번째 예의.</p></div>
+    <div class="cat"><div class="n">02</div><h3>FOOT CARE</h3><p>수련이 끝난 발을 개운하게. 매트를 함께 쓰는 사람을 위해.</p></div>
+    <div class="cat"><div class="n">03</div><h3>HAIR &amp; BODY</h3><p>운동 후 샤워부터 다음 약속까지, 단정하게.</p></div>
+    <div class="cat"><div class="n">04</div><h3>DAILY CARRY</h3><p>젖은 도복과 일상의 물건을 나누는 파우치와 키링.</p></div>
+  </div>
+</section>
+
+<section class="block light" style="padding-top:4vh">
+  <div class="kit">
+    <div class="kit-visual"><div class="pouch"></div><div class="pull"></div></div>
+    <div>
+      <div class="eyebrow">FIRST RELEASE</div>
+      <h3>THE MAT KIT</h3>
+      <p class="lead-ko" style="margin-top:0">스파링 전날 밤, 2분. 수련자의 손과 발을 위한 첫 번째 키트.</p>
+      <ul>
+        <li>Mat Pouch <span>차콜 매트 원단</span></li>
+        <li>Nail Clipper <span>스테인리스</span></li>
+        <li>Nail File <span>휴대용</span></li>
+        <li>Foot Wash Mini <span>50ml</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="cta" id="journal">
+  <div class="eyebrow" style="color:var(--steel)">COMING SOON</div>
+  <h3>OWN YOUR STANDARD.</h3>
+  <p>첫 번째 키트가 나오면 가장 먼저 알려드릴게요.</p>
+  <form id="notify">
+    <input type="email" placeholder="이메일 주소" aria-label="이메일 주소" required>
+    <button type="submit">NOTIFY ME</button>
+  </form>
+  <div class="msg" id="msg"></div>
+</section>
+
+<footer>
+  <div><div class="logo">GI STER</div>EST. FOR THE DISCIPLINED MAN</div>
+  <div>Homepage draft v0.1 · 시안용 페이지 (입력값은 어디에도 전송되지 않음)<br>사진: Pixabay (무드 참고용, 실제 오픈 시 자체 촬영으로 교체)</div>
+</footer>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* ---------------- helpers ---------------- */
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
+const PI=Math.PI, TAU=PI*2;
+
+/* ---------------- renderer / scene ---------------- */
+const canvas=document.getElementById('gl');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.05;
+
+const scene=new THREE.Scene();
+const BG_DARK=new THREE.Color('#171717'), BG_LIGHT=new THREE.Color('#F0EDE5');
+scene.background=BG_DARK.clone();
+
+const camera=new THREE.PerspectiveCamera(32,1,0.05,50);
+
+scene.add(new THREE.HemisphereLight(0xfff6ea,0x0b0b0b,0.55));
+const key=new THREE.DirectionalLight(0xffffff,2.4); key.position.set(-2.5,3,4); scene.add(key);
+const rim=new THREE.DirectionalLight(0x9fb4d9,1.6); rim.position.set(3,1.5,-3); scene.add(rim);
+const fill=new THREE.DirectionalLight(0xffffff,0.35); fill.position.set(2,-1,3); scene.add(fill);
+
+/* ---------------- weave texture (pearl weave feel) ---------------- */
+function weaveTexture(){
+  const c=document.createElement('canvas'); c.width=c.height=128;
+  const g=c.getContext('2d'); g.fillStyle='#808080'; g.fillRect(0,0,128,128);
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++){
+    const ox=(y%2)*4, v=150+Math.random()*50;
+    g.fillStyle=`rgb(${v},${v},${v})`;
+    g.beginPath(); g.ellipse(x*8+ox+4,y*8+4,3.1,2.6,0,0,TAU); g.fill();
+  }
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(10,14);
+  return t;
+}
+const weave=weaveTexture();
+const giMat=new THREE.MeshStandardMaterial({color:'#EDE8DE',roughness:.92,metalness:0,bumpMap:weave,bumpScale:.6,side:THREE.DoubleSide});
+const lapelMat=new THREE.MeshStandardMaterial({color:'#F6F2EA',roughness:.85,bumpMap:weave,bumpScale:.35,side:THREE.DoubleSide});
+const tapeMat=new THREE.MeshStandardMaterial({color:'#1E4A8C',roughness:.7,side:THREE.DoubleSide});
+const beltMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.05,side:THREE.DoubleSide});
+
+/* ---------------- torso profile ---------------- */
+const Y_BOT=-1.3, Y_TOP=1.0, H=Y_TOP-Y_BOT, V_WAIST=0.4, Y_WAIST=Y_BOT+H*V_WAIST;
+const PROFILE=[[0,.66],[.4,.565],[.68,.665],[.9,.625],[1,.47]];
+let tight=0; // belt tightening (0..1)
+function torsoR(v){
+  let r=PROFILE[PROFILE.length-1][1];
+  for(let i=0;i<PROFILE.length-1;i++){
+    const [v0,r0]=PROFILE[i],[v1,r1]=PROFILE[i+1];
+    if(v>=v0&&v<=v1){const t=(v-v0)/(v1-v0); r=lerp(r0,r1,(1-Math.cos(t*PI))/2); break;}
+  }
+  const g=Math.exp(-Math.pow((v-V_WAIST)/0.07,2));
+  return r*(1-0.035*tight*g);
+}
+
+/* ---------------- parametric surface (panels, lapels, tape) ---------------- */
+function makeSurface(U,V){
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array((U+1)*(V+1)*3),3));
+  const uv=new Float32Array((U+1)*(V+1)*2), idx=[];
+  for(let j=0;j<=V;j++)for(let i=0;i<=U;i++){const k=j*(U+1)+i; uv[k*2]=i/U; uv[k*2+1]=j/V;}
+  for(let j=0;j<V;j++)for(let i=0;i<U;i++){const a=j*(U+1)+i,b=a+1,c=a+U+1,d=c+1; idx.push(a,c,b,b,c,d);}
+  g.setAttribute('uv',new THREE.BufferAttribute(uv,2)); g.setIndex(idx);
+  g.userData={U,V}; return g;
+}
+function updateSurface(g,thetaFn,rOff,vMin=0,vMax=1){
+  const {U,V}=g.userData, p=g.attributes.position.array;
+  for(let j=0;j<=V;j++){
+    const v=lerp(vMin,vMax,j/V), y=Y_BOT+v*H, r=torsoR(v)+rOff;
+    for(let i=0;i<=U;i++){
+      const th=thetaFn(i/U,v), k=(j*(U+1)+i)*3;
+      p[k]=r*Math.sin(th); p[k+1]=y; p[k+2]=r*Math.cos(th);
+    }
+  }
+  g.attributes.position.needsUpdate=true; g.computeVertexNormals(); g.computeBoundingSphere();
+}
+
+// closed-length of a panel (V-neck above chest)
+const OVER=0.42;
+function baseLen(v){
+  const vV=0.56;
+  if(v<vV) return PI+OVER;
+  return lerp(PI+OVER, PI-0.16, Math.pow((v-vV)/(1-vV),1.15));
+}
+let openA=1, openB=1; // 1 = open, 0 = closed
+const OPEN_AMT=1.05;
+const lenA=v=>baseLen(v)-openA*OPEN_AMT*(0.55+0.45*v);
+const lenB=v=>baseLen(v)-openB*OPEN_AMT*(0.55+0.45*v);
+const LAPEL_W=0.15, TAPE_W=0.05;
+
+const jacket=new THREE.Group(); scene.add(jacket);
+const mk=(U,V,m)=>{const g=makeSurface(U,V); const mesh=new THREE.Mesh(g,m); jacket.add(mesh); return g;};
+// A = wearer's right (under), B = wearer's left (over)
+const gA=mk(56,40,giMat), gB=mk(56,40,giMat);
+const gLA=mk(6,40,lapelMat), gLB=mk(6,40,lapelMat);
+const gTA=mk(3,40,tapeMat),  gTB=mk(3,40,tapeMat);
+
+function updateJacket(){
+  updateSurface(gA,(u,v)=>PI+u*lenA(v),0);
+  updateSurface(gB,(u,v)=>PI-u*lenB(v),0.014);
+  // lapels (thick front band) sit just outside each panel edge
+  updateSurface(gLA,(u,v)=>PI+lenA(v)-(1-u)*LAPEL_W/torsoR(v),0.006, 0, 1);
+  updateSurface(gLB,(u,v)=>PI-lenB(v)+(1-u)*LAPEL_W/torsoR(v),0.020, 0, 1);
+  // blue tape on the inside of each lapel — seen only while the gi is open
+  updateSurface(gTA,(u,v)=>PI+lenA(v)-(1-u)*TAPE_W/torsoR(v),-0.006, 0, 1);
+  updateSurface(gTB,(u,v)=>PI-lenB(v)+(1-u)*TAPE_W/torsoR(v),0.008, 0, 1);
+}
+
+// sleeves
+function sleeve(side){
+  const g=new THREE.CylinderGeometry(0.165,0.215,1.12,40,8,true); g.translate(0,-0.56,0);
+  const m=new THREE.Mesh(g,giMat); m.position.set(side*0.5,0.8,-0.02);
+  m.rotation.z=side*0.52; m.rotation.x=0.14; jacket.add(m);
+  const cuffG=new THREE.CylinderGeometry(0.218,0.218,0.07,40,1,true); cuffG.translate(0,-1.1,0);
+  const cuff=new THREE.Mesh(cuffG,lapelMat); m.add(cuff);
+}
+sleeve(-1); sleeve(1);
+
+/* ---------------- belt ---------------- */
+const BELT_W=0.13;
+function ribbonGeo(N){
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array((N+1)*2*3),3));
+  g.setAttribute('color',new THREE.BufferAttribute(new Float32Array((N+1)*2*3),3));
+  const idx=[]; for(let i=0;i<N;i++){const a=i*2; idx.push(a,a+1,a+2,a+1,a+3,a+2);} g.setIndex(idx);
+  g.userData={N}; return g;
+}
+const C_BLACK=new THREE.Color('#121212'), C_RED=new THREE.Color('#B3261E');
+const tmpT=new THREE.Vector3(), tmpR=new THREE.Vector3(), tmpW=new THREE.Vector3();
+function updateRibbon(g,points,redFrom=-1,redTo=-1){
+  const {N}=g.userData, curve=new THREE.CatmullRomCurve3(points,false,'centripetal');
+  const pts=curve.getSpacedPoints(N), pos=g.attributes.position.array, col=g.attributes.color.array;
+  const len=curve.getLength();
+  for(let i=0;i<=N;i++){
+    const p=pts[i], q=pts[Math.min(N,i+1)], o=pts[Math.max(0,i-1)];
+    tmpT.subVectors(q,o).normalize();
+    tmpR.set(p.x,0,p.z); if(tmpR.lengthSq()<1e-6) tmpR.set(0,0,1); tmpR.normalize();
+    tmpW.crossVectors(tmpT,tmpR); if(tmpW.lengthSq()<1e-6) tmpW.set(0,1,0); tmpW.normalize().multiplyScalar(BELT_W/2);
+    const k=i*6;
+    pos[k]=p.x+tmpW.x; pos[k+1]=p.y+tmpW.y; pos[k+2]=p.z+tmpW.z;
+    pos[k+3]=p.x-tmpW.x; pos[k+4]=p.y-tmpW.y; pos[k+5]=p.z-tmpW.z;
+    const fromEnd=(1-i/N)*len, red=fromEnd>redFrom&&fromEnd<redTo;
+    const c=red?C_RED:C_BLACK;
+    col[k]=col[k+3]=c.r; col[k+1]=col[k+4]=c.g; col[k+2]=col[k+5]=c.b;
+  }
+  g.attributes.position.needsUpdate=true; g.attributes.color.needsUpdate=true;
+  g.computeVertexNormals(); g.computeBoundingSphere();
+  return len;
+}
+const NM=520, NT=140;
+const gBelt=ribbonGeo(NM), gTail=ribbonGeo(NT);
+const beltMesh=new THREE.Mesh(gBelt,beltMat), tailMesh=new THREE.Mesh(gTail,beltMat);
+jacket.add(beltMesh,tailMesh);
+const knot=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.165,0.075,2,2,2),new THREE.MeshStandardMaterial({color:'#111',roughness:.55}));
+jacket.add(knot);
+
+let wrapP=0, knotP=0, pullP=0, dropP=0;
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+function updateBelt(){
+  const rB=torsoR(V_WAIST)+0.03, y0=Y_WAIST, pts=[];
+  // two full turns, upper layer first then lower
+  const W=64;
+  for(let i=0;i<=W;i++){
+    const t=i/W, th=0.36+t*(2*TAU-0.72), y=y0+0.05*(1-2*ss(0.38,0.62,t));
+    pts.push(V3(rB*Math.sin(th),y,rB*Math.cos(th)));
+  }
+  // over the top of both layers and down in front = the knot
+  pts.push(V3(-0.07,y0+0.01,rB+0.03), V3(-0.01,y0+0.065,rB+0.065), V3(0.05,y0+0.0,rB+0.1), V3(0.055,y0-0.07,rB+0.095));
+  // tail 1: sideways while being pulled, then hangs
+  const tailPulled=[V3(0.32,y0-0.05,rB+0.12),V3(0.62,y0-0.03,rB+0.11),V3(0.92+0.12*pullP,y0-0.01,rB+0.07)];
+  const tailHang  =[V3(0.11,y0-0.26,rB+0.11),V3(0.17,y0-0.52,rB+0.09),V3(0.22,y0-0.78,rB+0.07)];
+  tailPulled.forEach((p,i)=>pts.push(p.clone().lerp(tailHang[i],dropP)));
+  const total=updateRibbon(gBelt,pts,0.07,0.2);   // red rank bar near the tip
+  const wrapLen=2*TAU*rB, wrapFrac=wrapLen/total;
+  const reveal=clamp(wrapP*wrapFrac+knotP*(1-wrapFrac));
+  gBelt.setDrawRange(0,Math.floor(reveal*NM)*6);
+
+  const t2Pulled=[V3(-0.03,y0-0.01,rB+0.075),V3(-0.32,y0-0.05,rB+0.12),V3(-0.62,y0-0.03,rB+0.11),V3(-0.92-0.12*pullP,y0-0.01,rB+0.07)];
+  const t2Hang  =[V3(-0.03,y0-0.01,rB+0.075),V3(-0.10,y0-0.28,rB+0.11),V3(-0.16,y0-0.54,rB+0.09),V3(-0.2,y0-0.75,rB+0.07)];
+  updateRibbon(gTail,t2Pulled.map((p,i)=>p.clone().lerp(t2Hang[i],dropP)));
+  gTail.setDrawRange(0,Math.floor(clamp((knotP-0.3)/0.7)*NT)*6);
+
+  knot.position.set(0.02,y0+0.01,rB+0.075);
+  const ks=ss(0.35,1,knotP)*(1-0.12*pullP+0.12*dropP);
+  knot.scale.setScalar(Math.max(0.0001,ks));
+}
+
+/* ---------------- camera path ---------------- */
+const CAM=[ // progress, position, target
+  [0.00, V3(0,0.15,6.4),  V3(0,-0.05,0)],
+  [0.10, V3(0,0.10,5.6),  V3(0,-0.05,0)],
+  [0.30, V3(0.7,0.25,3.7),V3(0,0.05,0)],
+  [0.50, V3(-1.9,-0.1,2.7),V3(0,-0.35,0)],
+  [0.66, V3(-0.5,-0.25,1.75),V3(0,-0.42,0)],
+  [0.75, V3(0.15,-0.36,1.85),V3(0,-0.45,0)],
+  [0.81, V3(0.25,-0.7,2.2), V3(0,-0.72,0)],
+  [0.88, V3(0,-0.25,3.0), V3(0,-0.4,0)],
+  [1.00, V3(0,0.0,4.6),   V3(0,-0.2,0)],
+];
+const camPos=new THREE.Vector3(), camTgt=new THREE.Vector3();
+function cameraAt(p){
+  for(let i=0;i<CAM.length-1;i++){
+    const [p0,a0,t0]=CAM[i],[p1,a1,t1]=CAM[i+1];
+    if(p<=p1||i===CAM.length-2){const t=ss(p0,p1,p); camPos.lerpVectors(a0,a1,t); camTgt.lerpVectors(t0,t1,t); return;}
+  }
+}
+
+/* ---------------- scroll + DOM ---------------- */
+const tie=document.getElementById('tie'), bar=document.getElementById('bar'), flip=document.getElementById('flip');
+const caps=[...Array(5)].map((_,i)=>document.getElementById('cap'+i));
+const CAP_RANGE=[[-1,0.06],[0.11,0.30],[0.33,0.53],[0.56,0.71],[0.73,0.81]];
+let target=0, prog=0, mx=0, my=0;
+function readScroll(){
+  const r=tie.getBoundingClientRect(), total=tie.offsetHeight-innerHeight;
+  target=clamp(-r.top/total);
+}
+addEventListener('scroll',readScroll,{passive:true});
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1; my=e.clientY/innerHeight*2-1;});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function resize(){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  renderer.setSize(w,h,false); camera.aspect=w/h;
+  camera.fov=w/h<0.8?44:32; camera.updateProjectionMatrix();
+}
+addEventListener('resize',resize); resize(); readScroll();
+// review mode: ?p=0.42 freezes the tie at that point (for checking each beat)
+const fixedP=new URLSearchParams(location.search).get('p');
+if(fixedP!==null){ removeEventListener('scroll',readScroll); target=prog=clamp(parseFloat(fixedP)||0); }
+
+document.getElementById('notify').addEventListener('submit',e=>{
+  e.preventDefault(); document.getElementById('msg').textContent='시안 페이지라 실제로 저장되지는 않아요. 오픈하면 알려드릴게요.';
+});
+
+/* ---------------- loop ---------------- */
+const clock=new THREE.Clock();
+function frame(){
+  const dt=Math.min(clock.getDelta(),0.05), time=clock.elapsedTime;
+  prog+= (target-prog)*(reduce?1:1-Math.pow(0.0009,dt));
+  const p=prog;
+
+  // beats
+  openA=1-ss(0.09,0.21,p);
+  openB=1-ss(0.17,0.30,p);
+  wrapP=ss(0.31,0.54,p);
+  knotP=ss(0.55,0.70,p);
+  pullP=ss(0.70,0.76,p)*(1-ss(0.78,0.84,p));
+  tight=ss(0.71,0.77,p);
+  dropP=ss(0.76,0.83,p);
+
+  updateJacket(); updateBelt();
+
+  // breathing cloth + gentle sway before the tie starts
+  const idle=1-ss(0.05,0.2,p);
+  jacket.rotation.y=lerp(jacket.rotation.y, mx*0.22+Math.sin(time*0.35)*0.18*idle, 0.05);
+  jacket.rotation.x=lerp(jacket.rotation.x, my*0.04, 0.05);
+  jacket.position.y=Math.sin(time*0.8)*0.02*idle;
+
+  cameraAt(p); camera.position.copy(camPos); camera.lookAt(camTgt);
+
+  // flip to ivory
+  const f=ss(0.83,0.91,p);
+  flip.style.opacity=f;
+  scene.background.copy(BG_DARK).lerp(BG_LIGHT,f*0.6);
+
+  caps.forEach((c,i)=>{const [a,b]=CAP_RANGE[i]; c.classList.toggle('on',p>a&&p<b);});
+  bar.style.height=(clamp(p/0.88)*100)+'%';
+
+  renderer.render(scene,camera);
+  requestAnimationFrame(frame);
+}
+updateJacket(); updateBelt();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
