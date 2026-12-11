@@ -3,3 +3,5 @@ Thumbs.db
 .env
 *.local
 .claude/
+05_3d/renders/
+*.blend1
