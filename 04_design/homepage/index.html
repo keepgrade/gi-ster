@@ -156,6 +156,7 @@
       <div class="mark">GI STER</div>
       <h2>BEYOND<br>THE GI.</h2>
       <p>TRAIN HARD. STAY REFINED.</p>
+      <p style="margin-top:14px;letter-spacing:.08em;font-family:var(--text);font-size:14px;color:var(--ink)">매트 위에선 치열하게, 매트 밖에선 단정하게.</p>
       <div class="rule"></div>
     </div>
   </div>
@@ -164,7 +165,7 @@
 <!-- ===================== STORY ===================== -->
 <section class="block light" id="story">
   <div class="eyebrow">THE PHILOSOPHY</div>
-  <p class="lead">The gi comes off.<br>The standard stays.</p>
+  <p class="lead">매트 위에서는 치열하게.<br>매트 밖에서는 누구보다 단정하게.</p>
   <p class="lead-ko">도복은 수련할 때 입는 옷이지만, 수련의 가치는 도복을 벗은 뒤에도 이어진다.
     몸을 관리하고, 주변을 정돈하고, 작은 습관에도 기준을 세우는 것. GI STER는 그런 남자를 위해 만든다.</p>
 </section>
@@ -172,11 +173,11 @@
 <section class="duo">
   <figure>
     <img src="https://cdn.pixabay.com/photo/2020/10/09/17/40/man-5641082_640.jpg" alt="도복을 입은 수련자">
-    <figcaption><b>ON THE MAT</b><span>상대를 위해, 손끝까지.</span></figcaption>
+    <figcaption><b>ON THE MAT</b><span>치열하게. 상대를 위해 손끝까지.</span></figcaption>
   </figure>
   <figure>
     <img src="https://cdn.pixabay.com/photo/2026/11/01/22/37/22-37-38-123_640.jpg" alt="정돈된 남성">
-    <figcaption><b>OFF THE MAT</b><span>나를 위해, 같은 기준으로.</span></figcaption>
+    <figcaption><b>OFF THE MAT</b><span>누구보다 단정하게. 같은 기준으로.</span></figcaption>
   </figure>
 </section>
 
@@ -275,17 +276,22 @@ const beltMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,me
 
 /* ---------------- torso profile ---------------- */
 const Y_BOT=-1.3, Y_TOP=1.0, H=Y_TOP-Y_BOT, V_WAIST=0.4, Y_WAIST=Y_BOT+H*V_WAIST;
-const PROFILE=[[0,.66],[.4,.565],[.68,.665],[.9,.625],[1,.47]];
+const PROFILE=[[0,.64],[.4,.6],[.8,.66],[.93,.68],[1,.40]];
 let tight=0; // belt tightening (0..1)
 function torsoR(v){
   let r=PROFILE[PROFILE.length-1][1];
   for(let i=0;i<PROFILE.length-1;i++){
     const [v0,r0]=PROFILE[i],[v1,r1]=PROFILE[i+1];
-    if(v>=v0&&v<=v1){const t=(v-v0)/(v1-v0); r=lerp(r0,r1,(1-Math.cos(t*PI))/2); break;}
+    if(v>=v0&&v<=v1){const t=(v-v0)/(v1-v0); r=lerp(r0,r1,t); break;}
   }
   const g=Math.exp(-Math.pow((v-V_WAIST)/0.07,2));
   return r*(1-0.035*tight*g);
 }
+
+/* ---------------- squared cross-section: a structured, boxy gi ---------------- */
+const WX=1.1, WZ=0.74, SQ=0.55; // width, depth, squareness (1 = round, smaller = boxier)
+const sgnPow=(a,e)=>Math.sign(a)*Math.pow(Math.abs(a),e);
+function xz(r,th){ return [r*WX*sgnPow(Math.sin(th),SQ), r*WZ*sgnPow(Math.cos(th),SQ)]; }
 
 /* ---------------- parametric surface (panels, lapels, tape) ---------------- */
 function makeSurface(U,V){
@@ -303,7 +309,7 @@ function updateSurface(g,thetaFn,rOff,vMin=0,vMax=1){
     const v=lerp(vMin,vMax,j/V), y=Y_BOT+v*H, r=torsoR(v)+rOff;
     for(let i=0;i<=U;i++){
       const th=thetaFn(i/U,v), k=(j*(U+1)+i)*3;
-      p[k]=r*Math.sin(th); p[k+1]=y; p[k+2]=r*Math.cos(th);
+      const [x,z]=xz(r,th); p[k]=x; p[k+1]=y; p[k+2]=z;
     }
   }
   g.attributes.position.needsUpdate=true; g.computeVertexNormals(); g.computeBoundingSphere();
@@ -342,10 +348,10 @@ function updateJacket(){
 
 // sleeves
 function sleeve(side){
-  const g=new THREE.CylinderGeometry(0.165,0.215,1.12,40,8,true); g.translate(0,-0.56,0);
-  const m=new THREE.Mesh(g,giMat); m.position.set(side*0.5,0.8,-0.02);
-  m.rotation.z=side*0.52; m.rotation.x=0.14; jacket.add(m);
-  const cuffG=new THREE.CylinderGeometry(0.218,0.218,0.07,40,1,true); cuffG.translate(0,-1.1,0);
+  const g=new THREE.CylinderGeometry(0.2,0.235,1.12,4,8,true); g.rotateY(PI/4); g.translate(0,-0.56,0);
+  const m=new THREE.Mesh(g,giMat); m.position.set(side*0.62,0.86,-0.02);
+  m.rotation.z=side*0.40; m.rotation.x=0.10; jacket.add(m);
+  const cuffG=new THREE.CylinderGeometry(0.24,0.24,0.08,4,1,true); cuffG.rotateY(PI/4); cuffG.translate(0,-1.1,0);
   const cuff=new THREE.Mesh(cuffG,lapelMat); m.add(cuff);
 }
 sleeve(-1); sleeve(1);
@@ -391,12 +397,12 @@ jacket.add(knot);
 let wrapP=0, knotP=0, pullP=0, dropP=0;
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 function updateBelt(){
-  const rB=torsoR(V_WAIST)+0.03, y0=Y_WAIST, pts=[];
+  const rW=torsoR(V_WAIST)+0.03, rB=rW*WZ, y0=Y_WAIST, pts=[];
   // two full turns, upper layer first then lower
   const W=64;
   for(let i=0;i<=W;i++){
     const t=i/W, th=0.36+t*(2*TAU-0.72), y=y0+0.05*(1-2*ss(0.38,0.62,t));
-    pts.push(V3(rB*Math.sin(th),y,rB*Math.cos(th)));
+    const [bx,bz]=xz(rB,th); pts.push(V3(bx,y,bz));
   }
   // over the top of both layers and down in front = the knot
   pts.push(V3(-0.07,y0+0.01,rB+0.03), V3(-0.01,y0+0.065,rB+0.065), V3(0.05,y0+0.0,rB+0.1), V3(0.055,y0-0.07,rB+0.095));
@@ -405,7 +411,7 @@ function updateBelt(){
   const tailHang  =[V3(0.11,y0-0.26,rB+0.11),V3(0.17,y0-0.52,rB+0.09),V3(0.22,y0-0.78,rB+0.07)];
   tailPulled.forEach((p,i)=>pts.push(p.clone().lerp(tailHang[i],dropP)));
   const total=updateRibbon(gBelt,pts,0.07,0.2);   // red rank bar near the tip
-  const wrapLen=2*TAU*rB, wrapFrac=wrapLen/total;
+  const wrapLen=2*TAU*rW*(WX+WZ)/2*1.06, wrapFrac=wrapLen/total;
   const reveal=clamp(wrapP*wrapFrac+knotP*(1-wrapFrac));
   gBelt.setDrawRange(0,Math.floor(reveal*NM)*6);
 
@@ -427,7 +433,7 @@ const CAM=[ // progress, position, target
   [0.50, V3(-1.9,-0.1,2.7),V3(0,-0.35,0)],
   [0.66, V3(-0.5,-0.25,1.75),V3(0,-0.42,0)],
   [0.75, V3(0.15,-0.36,1.85),V3(0,-0.45,0)],
-  [0.81, V3(0.25,-0.7,2.2), V3(0,-0.72,0)],
+  [0.81, V3(0.2,-0.58,2.6), V3(0,-0.62,0)],
   [0.88, V3(0,-0.25,3.0), V3(0,-0.4,0)],
   [1.00, V3(0,0.0,4.6),   V3(0,-0.2,0)],
 ];
